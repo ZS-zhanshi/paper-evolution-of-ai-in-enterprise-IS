@@ -1,0 +1,171 @@
+# Cognitive-Augmented Hexagonal Architecture: A Human-Centric Integration of AI and Legacy Systems
+
+## 1. Background and Motivation
+
+Traditional enterprise information systems (ERP, CRM, etc.) are built on deterministic logic and rigid processes. They excel at transaction consistency, auditability, and operational efficiency. However, they struggle with ambiguous requirements, exceptions, and dynamic environments.
+
+Generative AI offers the ability to handle uncertainty, but its tendency to hallucinate, lack of explainability, and unclear accountability prevent direct deployment in core business workflows.
+
+We propose a **principled architecture** that extends the classic Hexagonal Architecture (Ports & Adapters) by introducing a **Human Judgement Core** and an **AI Skill Registry**. Uncertainty is handled by AI, final decisions rest with humans, and deterministic execution remains with legacy systems. The result is an **evolvable, auditable, and resilient** human-AI collaborative system.
+
+## 2. Architecture Overview
+
+The architecture consists of five horizontal layers plus a cross‑cutting support layer:
+
+1. **Strategic Layer** – Human executives and a corporate AI co‑define goals, budgets, risk appetite, and receive external inputs (market, regulation).
+2. **Tactical (Coordination) Layer** – Department managers and a departmental AI handle process orchestration, exception escalation, and resource scheduling, built on traditional process templates.
+3. **Operational Layer** – Clusters of minimal business units (one human + one job‑focused AI). Each unit is triggered by a UI button; the AI produces structured output that passes validation and goes into a pending cache.
+4. **Human Judgement Layer** – A unified workbench displays pending items. Humans make final decisions (approve/modify/reject), record reasons, and are exposed to adversarial samples to prevent automation bias.
+5. **Legacy Deterministic Kernel** – The unchanged traditional system (transactions, constraints, hardcoded processes) executes only after human approval, producing audit logs.
+6. **Knowledge Extraction Layer** – Human decision rationales are clustered, candidate rules are mined, and after human approval they update the Skill Registry – enabling gradual automation.
+7. **Cross‑cutting Support Layer** – AI Gateway (circuit breaker / retry / fallback), Security Gateway (input sanitisation / output whitelist), Observability (metrics / tracing / logs), Test Harness (mock skills / contract tests).
+
+The following diagram illustrates the complete architecture.
+
+```mermaid
+graph TB
+    subgraph External["🌍 External Environment (Market / Regulation / Supply Chain)"]
+    end
+
+    subgraph Strategic["🎯 Strategic Layer"]
+        HumanExec[Human Executives]
+        CorpAI[Corporate AI · Strategy Decomposition / Global Optimisation]
+        AuditBoard[Audit Committee]
+    end
+
+    subgraph Tactical["📊 Tactical (Coordination) Layer"]
+        HumanMgr[Department Manager]
+        DeptAI[Departmental AI · Orchestration / Escalation / Scheduling]
+        Orchestrator[Orchestration Engine<br>(based on legacy process templates)]
+    end
+
+    subgraph Operational["⚙️ Operational Layer (Minimal Business Units)"]
+        SkillRegistry[(Enterprise Skill Registry<br>versioned / composable / deterministic+AI)]
+        subgraph Unit1["Unit: Finance Clerk"]
+            Human1[👤 Finance Clerk]
+            Skills1[Skill Combo: OCR / validation / rules]
+            Button1[UI Button]
+            Validator1[Output Validator]
+            Temp1[(Pending Cache<br>encrypted + TTL)]
+        end
+        subgraph Unit2["Unit: Sales Assistant"]
+            Human2[👤 Sales Assistant]
+            Skills2[Skill Combo: matching / credit check / quoting]
+        end
+    end
+
+    subgraph Judgement["🧠 Human Judgement Layer"]
+        Workbench[Decision Workbench<br>(adversarial samples + reason recorder)]
+        ReasonLog[(Decision Rationale Store)]
+    end
+
+    subgraph Knowledge["📚 Knowledge Extraction Layer"]
+        RuleMiner[Rule Miner]
+        CandidateRules[(Candidate Rule Base)]
+        Feedback[Feedback Loop → Skill Registry Update]
+    end
+
+    subgraph Legacy["🏛️ Legacy Deterministic Kernel"]
+        CoreDB[(Core Database<br>transactions / constraints)]
+        DetEngine[Deterministic Process Engine<br>(hardened efficient paths)]
+        AuditLog[(Audit Log)]
+    end
+
+    subgraph Infra["🔧 Cross‑cutting Support Layer"]
+        Gateway[AI Gateway · circuit breaker / retry / fallback]
+        Security[Security Gateway · sanitisation / whitelist]
+        Observability[Observability · metrics / tracing / logs]
+        TestHarness[Test Harness · mock skills / contract tests]
+    end
+
+    subgraph AI_External["🔌 External AI Capabilities"]
+        LLM[Foundation Models]
+        Specialized[Specialised Models]
+    end
+
+    %% External inputs
+    External -->|constraints / objectives| Strategic
+    External -->|events / triggers| Tactical
+    External -->|data / events| Operational
+
+    %% Strategic → Tactical → Operational
+    Strategic -->|strategy / budgets| Tactical
+    Tactical -->|orchestration / thresholds| Operational
+    Operational -->|exception reports| Tactical
+    Tactical -->|cross‑department issues| Strategic
+    Strategic -->|major decisions| HumanExec
+
+    %% Inside operational layer
+    SkillRegistry -.-> Skills1
+    SkillRegistry -.-> Skills2
+    Button1 --> Skills1
+    Skills1 -->|calls external AI| AI_External
+    Skills1 -->|structured output| Validator1
+    Validator1 -->|pass| Temp1
+    Validator1 -->|reject| Human1
+    Temp1 -->|pending| Workbench
+    Human1 -->|review + reason| Workbench
+    Workbench -->|approved| DetEngine
+    Workbench -->|rejected / needs changes| Human1
+    Workbench -->|record decision| ReasonLog
+    DetEngine -->|write| CoreDB
+    DetEngine -->|audit| AuditLog
+
+    %% Knowledge feedback
+    ReasonLog -.->|anonymised decisions| RuleMiner
+    RuleMiner -.->|candidate rules| CandidateRules
+    CandidateRules -.->|human approval| SkillRegistry
+    CandidateRules -.->|trigger adversarial samples| Workbench
+
+    %% Cross‑cutting connections
+    Skills1 -.-> Gateway
+    Gateway -.-> AI_External
+    Security -.-> Skills1
+    Observability -.-> Gateway
+    TestHarness -.-> SkillRegistry
+
+    %% Auditing
+    AuditLog --> AuditBoard
+    Strategic --> AuditBoard
+
+    style Judgement fill:#ff9,stroke:#333,stroke-width:2px
+    style Knowledge fill:#ccf,stroke:#333
+    style Legacy fill:#eee,stroke:#333,stroke-dasharray: 4 4
+    style Infra fill:#d4f1f9,stroke:#333
+```
+
+## 3. Core Mechanisms
+
+| Mechanism | Description |
+| :--- | :--- |
+| **Minimal business unit = Human + AI** | Each job role is a pair (one human + one AI skill set). Triggered by a UI button; AI never free‑interacts. Output is strictly structured. |
+| **Three‑level agent hierarchy** | Job‑level AI → Departmental AI → Corporate AI. Exceptions bubble up; directives and thresholds flow down. |
+| **Deterministic Skill Registry** | Reusable skills (OCR, validation, rule snippets) are versioned, composable, and can mix AI models with deterministic code. |
+| **Hallucination control loop** | Output validator (type / range / duplication) → pending cache → human final judgement. Three lines of defense. |
+| **Human judgement workbench** | Unified interface with mandatory reason recording and random adversarial samples to maintain human vigilance. |
+| **Legacy system absorption** | The legacy system remains untouched – it acts as the deterministic execution kernel. AI outputs are only committed after human approval via standard APIs. |
+| **Knowledge feedback loop** | Decision rationales → rule mining → candidate rules → human approval → Skill Registry update. The system learns over time without forced automation. |
+| **Cross‑cutting principles** | SOLID (especially Dependency Inversion), resilience (circuit breaker / bulkhead), observability, testability, and security are built into the support layer. |
+
+## 4. Key Advantages
+
+- **High controllability** – AI performs only transformation tasks; hallucinations are trapped in the pending cache and reviewed by humans.
+- **Gradual evolution** – Enterprises can introduce AI skill by skill, job by job, with zero changes to the legacy kernel.
+- **Clear accountability** – Every business operation records the AI suggestion, the human decision rationale, and the final executor. Full audit trail.
+- **Knowledge accumulation** – Human judgement experience is periodically distilled into candidate rules, making the system smarter over time without replacing humans.
+- **Resilience and security** – AI service failures trigger graceful fallback to manual forms; inputs and outputs are sanitised to prevent injection attacks.
+- **Sound software engineering** – Follows SOLID principles, open/closed, interface segregation, and dependency inversion, ensuring long‑term maintainability.
+
+## 5. Applicability and Boundaries
+
+**Typical use cases** – Expense report pre‑processing, intelligent order entry, customer support ticket classification, contract element extraction, inventory anomaly alerts – any scenario that requires transforming ambiguous input into structured output followed by human approval.
+
+**Non‑goals** – Fully automated high‑frequency trading, real‑time control without human supervision, sub‑50ms latency requirements. Those remain the domain of purely deterministic systems.
+
+## 6. Conclusion
+
+The Cognitive‑Augmented Hexagonal Architecture does not discard traditional information systems. Instead, it **harmoniously absorbs** them as the deterministic execution kernel, positions AI as the intelligent transformation periphery, and places the human at the centre of judgement. The three components collaborate through well‑defined port contracts. The architecture is theoretically sound, practically feasible, and offers a **robust, controllable, and evolvable** path toward enterprise intelligence.
+
+---
+
+*Note: This document describes a principle‑level model. Concrete implementations may add details (e.g., encryption TTL values, queue sizing) without altering the core layered structure and port abstractions.*
