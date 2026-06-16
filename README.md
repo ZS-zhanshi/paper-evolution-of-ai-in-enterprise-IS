@@ -1,6 +1,8 @@
 # 从投产比倒挂到静默共生：企业信息系统智能化的演进路径
 # From Input-Output Ratio Inversion to Silent Symbiosis: The Evolutionary Path of Intelligentization in Enterprise Information Systems
 
+[![预印本](https://img.shields.io/badge/预印本-PSSXiv:202606.02680V1-blue)](https://zsyyb.cn/abs/202606.02680)
+
 ---
 
 ## 🇨🇳 中文
@@ -18,6 +20,12 @@
 
 ### 许可证
 本作品采用 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) 许可证。您可以自由分享，但不得修改或商业性使用，且须注明作者。
+
+### 📚 如何引用
+
+如果你在研究中使用了本文的内容，建议采用以下引用格式：
+
+> 展视.从投产比倒挂到静默共生：企业信息系统智能化的演进路径——企业信息系统智能化的演进路径.哲学社会科学预印本平台:https://zsyyb.cn/abs/202606.02680.[PSSXiv:202606.02680V1]
 
 ### 如何参与讨论
 - 对论文观点有疑问或建议？请前往 [Discussions](https://github.com/ZS-zhanshi/paper-evolution-of-ai-in-enterprise-IS/discussions) 开启新话题
@@ -44,6 +52,12 @@ This paper proposes a theoretical framework of Lightweight Task-Specific Models 
 
 ### License
 This work is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). You may share it with attribution, but not modify or use commercially.
+
+### 📚 How to Cite
+
+If you use this work in your research, please cite it as:
+
+> Zhan Shi. From Input-Output Ratio Inversion to Silent Symbiosis: The Evolutionary Path of Intelligentization in Enterprise Information Systems. PSSXiv Preprint Platform: https://zsyyb.cn/abs/202606.02680. [PSSXiv:202606.02680V1]
 
 ### How to Contribute
 - Questions or suggestions? Start a discussion in [Discussions](https://github.com/ZS-zhanshi/paper-evolution-of-ai-in-enterprise-IS/discussions)
